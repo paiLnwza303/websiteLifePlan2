@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Planner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontPrompt & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 h-full flex flex-col overflow-hidden">
+
+    <!-- App Container -->
+    <div id="app" class="flex h-full w-full overflow-hidden relative">
+
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-20 hidden md:hidden transition-opacity" onclick="toggleMobileSidebar()"></div>
+
+        <!-- Sidebar (Left) -->
+        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-52 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 -translate-x-full md:translate-x-0 shadow-sm shrink-0">
+            <!-- Logo & Title -->
+            <div class="p-4 border-b border-slate-100">
+              <div class="flex items-center justify-between">
+                <div onclick="switchTab('home')" class="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity group min-w-0 flex-1">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200 group-hover:scale-105 transition-transform shrink-0">
+                        <i class="fa-solid fa-compass text-sm"></i>
+                    </div>
+                    <div id="sidebar-logo-label" class="min-w-0">
+                        <h1 class="font-bold text-slate-900 text-base leading-tight group-hover:text-indigo-600 transition-colors truncate">Life Planner</h1>
+                    </div>
+                </div>
+                <div id="sidebar-header-actions" class="flex items-center gap-0.5 shrink-0">
+                    <button onclick="toggleSidebarCollapse()" class="hidden md:inline-flex text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-100" title="ย่อ/ขยายแถบด้านข้าง">
+                        <i class="fa-solid fa-bars text-sm"></i>
+                    </button>
+                    <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+              </div>
+              <p id="sidebar-chapter-status" class="text-[11px] text-slate-400 mt-1.5"></p>
+            </div>
+
+            <!-- Collapsed icon-only rail (desktop collapsed mode) -->
+            <div id="sidebar-nav-collapsed" class="hidden flex-1 overflow-y-auto px-1.5 pt-1 pb-2 space-y-0.5">
+                <button onclick="toggleSidebarCollapse()" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all text-slate-400 hover:text-slate-600" title="ขยายแถบด้านข้าง">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <div class="border-t border-slate-100 my-0.5"></div>
+                <button onclick="switchTab('inbox')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Inbox">
+                    <span class="w-7 h-7 text-xs text-slate-600 flex items-center justify-center"><i class="fa-solid fa-inbox"></i></span>
+                </button>
+                <button onclick="switchTab('today')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Today">
+                    <span class="w-7 h-7 text-xs text-amber-600 flex items-center justify-center"><i class="fa-solid fa-sun"></i></span>
+                </button>
+                <button onclick="switchTab('all-tasks')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="All tasks">
+                    <span class="w-7 h-7 text-xs text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+                </button>
+                <button onclick="switchTab('home')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Home">
+                    <span class="w-7 h-7 text-xs text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-house"></i></span>
+                </button>
+                <button onclick="switchTab('dashboard')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Dashboard">
+                    <span class="w-7 h-7 text-xs text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-table-columns"></i></span>
+                </button>
+                <button onclick="switchTab('overview-1y')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Timeline &amp; Calendar">
+                    <span class="w-7 h-7 text-xs text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-chart-pie"></i></span>
+                </button>
+                <button onclick="switchTab('area-main')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Area of Life">
+                    <span class="w-7 h-7 text-xs text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-circle-nodes"></i></span>
+                </button>
+                <button onclick="switchTab('goals')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Goals">
+                    <span class="w-7 h-7 text-xs text-amber-600 flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></span>
+                </button>
+                <button onclick="switchTab('habits')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Habits">
+                    <span class="w-7 h-7 text-xs text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-repeat"></i></span>
+                </button>
+                <button onclick="switchTab('insights')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Insights">
+                    <span class="w-7 h-7 text-xs text-rose-600 flex items-center justify-center"><i class="fa-solid fa-lightbulb"></i></span>
+                </button>
+                <div class="border-t border-slate-100 my-0.5"></div>
+                <button onclick="switchTab('thought')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="My thoughts">
+                    <span class="w-7 h-7 text-xs text-rose-500 flex items-center justify-center"><i class="fa-solid fa-brain"></i></span>
+                </button>
+                <button onclick="switchTab('vision')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Life vision">
+                    <span class="w-7 h-7 text-xs text-orange-500 flex items-center justify-center"><i class="fa-solid fa-eye"></i></span>
+                </button>
+                <button onclick="switchTab('odyssey')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Life Chapters">
+                    <span class="w-7 h-7 text-xs text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-route"></i></span>
+                </button>
+                <button onclick="switchTab('overview-100y')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Timeline ชีวิต">
+                    <span class="w-7 h-7 text-xs text-sky-500 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+                </button>
+                <button onclick="switchTab('reflection')" class="w-full flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 transition-all" title="Reflection">
+                    <span class="w-7 h-7 text-xs text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-feather-pointed"></i></span>
+                </button>
+            </div>
+
+            <!-- Navigation / Menu List -->
+            <div id="sidebar-nav-full" class="flex-1 overflow-y-auto p-3 space-y-3">
+
+                <div class="space-y-0.5">
+                    <button onclick="toggleSidebarGroup('todo')" class="nav-heading w-full flex items-center justify-between px-3 py-1 select-none">
+                        <span class="text-xs font-semibold uppercase tracking-wider">To do</span>
+                        <i id="group-icon-todo" class="fa-solid fa-chevron-down text-xs"></i>
+                    </button>
+                    <div id="group-content-todo" class="space-y-0.5">
+                        <button onclick="switchTab('inbox')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="inbox">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-slate-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-inbox"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Inbox</span>
+                            </div>
+                            <span data-nav-count="inbox" class="text-[11px] font-medium text-slate-400"></span>
+                        </button>
+                        <button onclick="switchTab('today')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="today">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-sun"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Today</span>
+                            </div>
+                            <span data-nav-count="today" class="text-[11px] font-medium text-slate-400"></span>
+                        </button>
+                        <button onclick="switchTab('all-tasks')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="all-tasks">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">All tasks</span>
+                            </div>
+                            <span data-nav-count="all-tasks" class="text-[11px] font-medium text-slate-400"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-0.5">
+                    <button onclick="toggleSidebarGroup('lifeCompress')" class="nav-heading w-full flex items-center justify-between px-3 py-1 select-none">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Life Compress</span>
+                        <i id="group-icon-lifeCompress" class="fa-solid fa-chevron-down text-xs"></i>
+                    </button>
+                    <div id="group-content-lifeCompress" class="space-y-0.5">
+                        <button onclick="switchTab('thought')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="thought">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-rose-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-brain"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">My thoughts</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('vision')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="vision">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-orange-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-eye"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Life vision</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('odyssey')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="odyssey">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-route"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Life Chapters</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('overview-100y')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="overview-100y">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-sky-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Timeline ชีวิต</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('reflection')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="reflection">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-feather-pointed"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Reflection</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-0.5">
+                    <button onclick="toggleSidebarGroup('bigPicture')" class="nav-heading w-full flex items-center justify-between px-3 py-1 select-none">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Big picture</span>
+                        <i id="group-icon-bigPicture" class="fa-solid fa-chevron-down text-xs"></i>
+                    </button>
+                    <div id="group-content-bigPicture" class="space-y-0.5">
+                        <button onclick="switchTab('home')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="home">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-house"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Home</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('dashboard')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="dashboard">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-table-columns"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Dashboard</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('overview-1y')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="overview-1y">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-chart-pie"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Timeline &amp; Calendar</span>
+                            </div>
+                        </button>
+                        <div class="space-y-0.5">
+                            <div class="flex items-center justify-between">
+                                <button onclick="switchTab('area-main')" class="flex-1 min-w-0 flex items-center px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="area-main">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-6 h-6 text-xs text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-circle-nodes"></i></span>
+                                        <span class="nav-sub group-hover:text-indigo-600">Area of life</span>
+                                    </div>
+                                </button>
+                                <button onclick="toggleSidebarGroup('areasGroup')" class="text-xs text-slate-400 hover:text-slate-600 p-1.5 shrink-0" title="พับ/ขยาย Area">
+                                    <i id="group-icon-areasGroup" class="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
+                            <div id="group-content-areasGroup" class="pl-4 space-y-0.5">
+                                <div id="sidebar-areas-container" class="space-y-0.5">
+                                    <!-- Rendered dynamically by JS -->
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('goals')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="goals">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Goals</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('habits')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="habits">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-repeat"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Habits</span>
+                            </div>
+                        </button>
+                        <button onclick="switchTab('insights')" class="w-full flex items-center justify-between px-2 py-0.5 rounded-xl text-xs font-medium transition-all group tab-btn" data-tab="insights">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 text-xs text-rose-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </span>
+                                <span class="nav-sub group-hover:text-indigo-600">Insights</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-0.5">
+                    <button onclick="toggleSidebarGroup('favorites')" class="nav-heading w-full flex items-center justify-between px-3 py-1 select-none">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Favorites</span>
+                        <i id="group-icon-favorites" class="fa-solid fa-chevron-down text-xs"></i>
+                    </button>
+                    <div id="group-content-favorites" class="space-y-0.5">
+                        <p class="px-3 py-1 text-xs text-slate-400">ยังไม่มีรายการโปรด</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Sidebar status -->
+            <div id="sidebar-footer-full" class="p-3 border-t border-slate-100 bg-slate-50/50 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="toggleDarkMode()" class="text-slate-500 hover:text-indigo-600 text-xs px-2 py-2 rounded-lg border border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 transition-all flex items-center justify-center" title="สลับโหมดมืด/สว่าง">
+                        <i id="dark-mode-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button onclick="openTrashModal()" class="relative text-slate-500 hover:text-rose-600 text-xs px-2 py-2 rounded-lg border border-slate-200 hover:border-rose-200 hover:bg-rose-50 transition-all flex items-center justify-center" title="ถังขยะ"><i class="fa-solid fa-trash-can"></i><span class="trash-badge absolute -top-1 -right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold items-center justify-center" style="display:none"></span></button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportData()" class="text-slate-500 hover:text-indigo-600 text-xs px-2 py-2 rounded-lg border border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 transition-all flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Export</span>
+                    </button>
+                    <button onclick="triggerImportFile()" class="text-slate-500 hover:text-indigo-600 text-xs px-2 py-2 rounded-lg border border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 transition-all flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>Import</span>
+                    </button>
+                </div>
+                <button onclick="resetDataModal()" class="w-full text-slate-400 hover:text-rose-600 text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-rose-200 hover:bg-rose-50 transition-all flex items-center justify-center space-x-1.5">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>รีเซ็ตข้อมูล</span>
+                </button>
+                <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" onchange="importData(event)">
+                <p class="text-xs text-slate-400 text-center">บันทึกข้อมูลอัตโนมัติ</p>
+                <button onclick="openSettings()" title="Settings" class="w-full text-slate-500 hover:text-indigo-600 text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 transition-all flex items-center justify-center space-x-1.5"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+            </div>
+            <div id="sidebar-footer-collapsed" class="hidden p-2 border-t border-slate-100 bg-slate-50/50 flex flex-col items-center gap-1">
+                <button onclick="toggleDarkMode()" class="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-all" title="สลับโหมดมืด/สว่าง">
+                    <i id="dark-mode-icon-collapsed" class="fa-solid fa-moon"></i>
+                </button>
+                <button onclick="openTrashModal()" class="relative text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-all flex items-center justify-center" title="ถังขยะ"><i class="fa-solid fa-trash-can"></i><span class="trash-badge absolute -top-1 -right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold items-center justify-center" style="display:none"></span></button>
+                <button onclick="exportData()" class="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-all" title="Export ข้อมูล">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <button onclick="triggerImportFile()" class="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-all" title="Import ข้อมูล">
+                    <i class="fa-solid fa-upload"></i>
+                </button>
+                <button onclick="resetDataModal()" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-all" title="รีเซ็ตข้อมูล">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button onclick="openSettings()" title="Settings" class="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-all"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+            <!-- Top Navigation Bar (mobile only — desktop controls live in the sidebar) -->
+            <header class="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between shrink-0 md:hidden">
+                <button onclick="toggleMobileSidebar()" class="text-slate-600 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="flex items-center gap-1">
+                    <button onclick="openTrashModal()" class="relative text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-all" title="ถังขยะ"><i class="fa-solid fa-trash-can"></i><span class="trash-badge absolute -top-1 -right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold items-center justify-center" style="display:none"></span></button>
+                    <button onclick="toggleDarkMode()" class="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-slate-100 transition-all" title="สลับโหมดมืด/สว่าง">
+                        <i id="dark-mode-icon-mobile" class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="flex-1 flex min-h-0">
+                <div class="flex-1 min-w-0 flex flex-col">
+                    <!-- Current Page Title (Thai only) -->
+                    <div id="page-title-wrapper" class="px-4 md:px-8 pt-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 id="current-page-title" class="text-lg font-bold text-slate-800">ภาพรวมเป้าหมายทั้งหมด</h2>
+                            <div id="page-title-actions" class="relative flex items-center"></div>
+                        </div>
+                    </div>
+                    <!-- Area-style top header (segmented tabs) for the main pages; hidden when a page has none -->
+                    <div id="page-header-wrapper" class="hidden px-[5px] pt-[5px] shrink-0"></div>
+
+                    <!-- Dynamic Workspace Content View (Maximized fluid width) -->
+                    <div id="workspace-content" class="flex-1 overflow-y-auto p-4 md:p-8 w-full mx-auto">
+                        <!-- Content will be injected dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center space-x-3 text-sm">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg">บันทึกเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- Goal Modal for Adding/Editing -->
+    <div id="goal-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-6 md:p-8 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+            <h3 id="goal-modal-title" class="sr-only">เป้าหมาย</h3>
+            <input type="hidden" id="goal-edit-id" value="">
+            <input type="hidden" id="goal-modal-plan-id" value="">
+            <input type="hidden" id="goal-modal-plan-year" value="">
+            <input type="hidden" id="goal-modal-plan-auto" value="">
+            <div class="flex flex-col md:flex-row gap-6 md:gap-8 md:min-h-[360px]"><div class="md:w-[62%] min-w-0 flex flex-col gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 text-lg"><i class="fa-solid fa-bullseye"></i></span>
+                <div class="flex-1 min-w-0 flex flex-col justify-center">
+                    <input type="text" id="goal-modal-title-input" placeholder="เช่น วิ่งมาราธอนแรกให้จบ" class="w-full bg-transparent border-0 p-0 text-base font-bold text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0">
+                </div>
+            </div>
+            <textarea id="goal-modal-description" maxlength="1000" placeholder="description" class="w-full flex-1 min-h-[200px] resize-none border-0 bg-transparent p-0 text-sm text-slate-700 placeholder-slate-300 focus:outline-none focus:ring-0"></textarea>
+            <div id="goal-modal-plan-info" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2"></div>
+            </div><div class="md:w-[38%] min-w-0">
+            <div class="space-y-2">
+                <div id="goal-modal-core-label" style="display:none"><input type="checkbox" id="goal-modal-is-core"></div>
+                <div class="relative flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 gf-ctl"><i class="fa-solid fa-briefcase text-slate-400 w-4 text-center text-xs shrink-0"></i><select id="goal-modal-task-type" data-gf="task-type" aria-label="ประเภทงาน" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700">
+                            <option value="burden">ภาระ</option>
+                            <option value="life-goal">เป้าหมายชีวิต</option>
+                            <option value="personal">ความต้องการส่วนตัว</option>
+                            <option value="responsibility">ความรับผิดชอบ/หน้าที่</option>
+                        </select><span id="gf-ph-task-type" class="absolute left-[2.1rem] text-xs text-slate-400 pointer-events-none">ประเภทงาน</span><button type="button" id="gf-x-task-type" onclick="gfClearSel('task-type')" class="hidden text-slate-300 hover:text-rose-500 shrink-0" title="ล้างออก"><i class="fa-solid fa-xmark text-[10px]"></i></button></div>
+                <input type="hidden" id="goal-modal-area" value="">
+                <div id="goal-modal-areas-wrap" class="relative"><div class="flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500"><i class="fa-solid fa-layer-group text-slate-400 w-4 text-center text-xs shrink-0"></i><button type="button" onclick="toggleGoalAreaDropdown()" class="flex-1 min-w-0 text-left text-xs truncate focus:outline-none"><span id="goal-modal-areas-label" class="text-slate-700"></span></button></div><div id="goal-modal-areas" class="hidden absolute left-0 right-0 top-full mt-1 z-20 bg-white rounded-xl border border-slate-200 shadow-lg p-2 max-h-48 overflow-y-auto space-y-1"></div></div>
+                <div><div class="flex items-stretch gap-1.5"><button type="button" onclick="gfToggleCal('start')" title="เลือกจากปฏิทิน" class="w-9 shrink-0 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-calendar-day text-xs"></i></button><div class="flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 flex-1 min-w-0"><input id="gf-start" type="text" autocomplete="off" placeholder="Date (วว/ดด/ปปปป)" onchange="gfType('start')" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700 placeholder-slate-400"></div></div><input type="hidden" id="goal-modal-start"><div id="gf-cal-start" class="hidden mt-1.5 rounded-xl border border-slate-200 bg-white p-2"></div></div>
+                <div><div class="flex items-stretch gap-1.5"><button type="button" onclick="gfToggleCal('end')" title="เลือกจากปฏิทิน" class="w-9 shrink-0 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-flag-checkered text-xs"></i></button><div class="flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 flex-1 min-w-0"><input id="gf-end" type="text" autocomplete="off" placeholder="Deadline (วว/ดด/ปปปป)" onchange="gfType('end')" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700 placeholder-slate-400"></div></div><input type="hidden" id="goal-modal-end"><div id="gf-cal-end" class="hidden mt-1.5 rounded-xl border border-slate-200 bg-white p-2"></div></div>
+                <div class="relative flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 gf-ctl"><i class="fa-solid fa-chart-line text-slate-400 w-4 text-center text-xs shrink-0"></i><select id="goal-modal-success-metric" data-gf="success-metric" aria-label="Success Metric" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700">
+                        <option value="option-1">Option 1</option>
+                        <option value="option-2">Option 2</option>
+                    </select><span id="gf-ph-success-metric" class="absolute left-[2.1rem] text-xs text-slate-400 pointer-events-none">Success Metric</span><button type="button" id="gf-x-success-metric" onclick="gfClearSel('success-metric')" class="hidden text-slate-300 hover:text-rose-500 shrink-0" title="ล้างออก"><i class="fa-solid fa-xmark text-[10px]"></i></button></div>
+                <div class="relative flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 gf-ctl"><i class="fa-solid fa-flag text-slate-400 w-4 text-center text-xs shrink-0"></i><select id="goal-modal-milestone" data-gf="milestone" aria-label="Milestone" onchange="goalMilestoneWanted = this.value; goalMilestoneTouched = true" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700">
+                    </select><span id="gf-ph-milestone" class="absolute left-[2.1rem] text-xs text-slate-400 pointer-events-none">Milestone</span><button type="button" id="gf-x-milestone" onclick="gfClearSel('milestone')" class="hidden text-slate-300 hover:text-rose-500 shrink-0" title="ล้างออก"><i class="fa-solid fa-xmark text-[10px]"></i></button></div>
+                <div class="relative flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 gf-ctl"><i class="fa-solid fa-bolt text-slate-400 w-4 text-center text-xs shrink-0"></i><select id="goal-modal-difficulty" data-gf="difficulty" aria-label="พลังงาน" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700">
+                        <option value="easy">ต่ำ</option>
+                        <option value="medium">ปานกลาง</option>
+                        <option value="hard">สูง</option>
+                    </select><span id="gf-ph-difficulty" class="absolute left-[2.1rem] text-xs text-slate-400 pointer-events-none">พลังงาน</span><button type="button" id="gf-x-difficulty" onclick="gfClearSel('difficulty')" class="hidden text-slate-300 hover:text-rose-500 shrink-0" title="ล้างออก"><i class="fa-solid fa-xmark text-[10px]"></i></button></div>
+                <div class="relative flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 focus-within:border-indigo-500 gf-ctl"><i class="fa-solid fa-star text-slate-400 w-4 text-center text-xs shrink-0"></i><select id="goal-modal-importance" data-gf="importance" aria-label="ความสำคัญ" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs focus:outline-none focus:ring-0 text-slate-700">
+                        <option value="low">ต่ำ</option>
+                        <option value="medium">ปานกลาง</option>
+                        <option value="high">สูง</option>
+                                <option value="none">ไม่มี</option>
+                    </select><span id="gf-ph-importance" class="absolute left-[2.1rem] text-xs text-slate-400 pointer-events-none">ความสำคัญ</span><button type="button" id="gf-x-importance" onclick="gfClearSel('importance')" class="hidden text-slate-300 hover:text-rose-500 shrink-0" title="ล้างออก"><i class="fa-solid fa-xmark text-[10px]"></i></button></div>
+                <div id="goal-modal-completed-wrap" class="col-span-full hidden space-y-1">
+                <label class="flex items-center gap-2 cursor-pointer w-fit">
+                    <input type="checkbox" id="goal-modal-completed" class="rounded text-emerald-600 w-4 h-4">
+                    <span class="text-sm font-semibold text-slate-700">ทำสำเร็จแล้ว</span>
+                </label>
+                <p class="text-[11px] text-slate-400 ">ถ้ายังไม่ติ๊ก ระบบจะโชว์สถานะ "ยังไม่เริ่ม" หรือ "กำลังดำเนินการ" ให้อัตโนมัติตามวันเริ่มต้น</p>
+                </div>
+            </div>
+            </div></div>
+            <div class="flex justify-end gap-3 pt-1">
+                <button onclick="closeGoalModal()" class="px-5 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="saveGoalFromModal()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors text-sm shadow-md shadow-indigo-200">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sub Goal Modal (same form for Core Goal and Plan Goal) -->
+    <div id="subgoal-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+            <h3 class="sr-only">Sub Goal</h3>
+            <input type="hidden" id="sg-goal-id" value="">
+            <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 text-lg"><i class="fa-solid fa-route"></i></span>
+                <div class="flex-1 min-w-0 flex flex-col justify-center">
+                    <input type="text" id="sg-title" placeholder="ชื่อ Sub Goal" class="w-full bg-transparent border-0 p-0 text-base font-bold text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0">
+                    <textarea id="sg-description" rows="1" maxlength="1000" oninput="autoGrowTextarea(this)" placeholder="อธิบายเพิ่มเติม (ไม่บังคับ)" class="w-full bg-transparent border-0 p-0 text-xs text-slate-500 placeholder-slate-300 resize-none overflow-hidden break-words focus:outline-none focus:ring-0"></textarea>
+                </div>
+            </div>
+            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-3 items-start">
+                <div class="col-span-2 flex items-center gap-3">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label class="text-xs font-semibold text-slate-700 shrink-0">ประเภทงาน</label>
+                        <select id="sg-type" class="rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="burden">ภาระ</option>
+                            <option value="life-goal" selected>เป้าหมายชีวิต</option>
+                            <option value="personal">ความต้องการส่วนตัว</option>
+                            <option value="responsibility">ความรับผิดชอบ/หน้าที่</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <label class="text-xs font-semibold text-slate-700 shrink-0">Goal</label>
+                        <div class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 truncate"><i class="fa-solid fa-bullseye text-slate-400 text-xs mr-1.5"></i><span id="sg-parent"></span></div>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">วันเริ่มต้น</label>
+                    <div class="relative min-w-0">
+                        <input type="date" id="sg-start" lang="en-GB" style="min-width:0;max-width:100%" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500 pr-8">
+                        <button type="button" onclick="openDatePicker('sg-start')" tabindex="-1" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1" title="เลือกวันที่"><i class="fa-solid fa-calendar-days text-xs"></i></button>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">วันสิ้นสุด</label>
+                    <div class="relative min-w-0">
+                        <input type="date" id="sg-end" lang="en-GB" style="min-width:0;max-width:100%" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500 pr-8">
+                        <button type="button" onclick="openDatePicker('sg-end')" tabindex="-1" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1" title="เลือกวันที่"><i class="fa-solid fa-calendar-days text-xs"></i></button>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Success Metric</label>
+                    <select id="sg-metric" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="option-1">Option 1</option>
+                        <option value="option-2">Option 2</option>
+                    </select>
+                </div>
+                <div class="min-w-0">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Milestone</label>
+                    <select id="sg-milestone" onchange="sgMilestoneTouched = true" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="">None</option>
+                    </select>
+                </div>
+                <div class="min-w-0">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">พลังงาน</label>
+                    <select id="sg-difficulty" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="easy">ต่ำ</option>
+                        <option value="medium" selected>ปานกลาง</option>
+                        <option value="hard">สูง</option>
+                    </select>
+                </div>
+                <div class="min-w-0">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ระดับความสำคัญ</label>
+                    <select id="sg-importance" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="low">ต่ำ</option>
+                        <option value="medium" selected>ปานกลาง</option>
+                        <option value="high">สูง</option>
+                                <option value="none">ไม่มี</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex space-x-3 pt-1">
+                <button onclick="closeSubGoalModal()" class="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="saveSubGoalFromModal()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors text-sm shadow-md shadow-indigo-200">บันทึก Sub Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Detail Modal (Area tasks) -->
+    <div id="task-detail-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div id="task-detail-card" class="bg-white rounded-2xl w-full max-w-2xl p-5 shadow-2xl flex flex-col" style="min-height:400px">
+            <h3 class="sr-only">รายละเอียด Task</h3>
+            <div class="flex gap-5 flex-1">
+                <div id="task-detail-left" class="w-[65%] min-w-0 flex flex-col gap-2">
+                    <input id="task-detail-title" type="text" placeholder="ชื่อ Task" oninput="updateTaskSaveBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();tdSave();}" class="w-full bg-transparent border-0 p-0 text-base font-bold text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0">
+                    <textarea id="task-detail-desc" placeholder="Description" class="w-full flex-1 min-h-[240px] resize-none bg-transparent border-0 p-0 text-sm text-slate-700 placeholder-slate-300 focus:outline-none focus:ring-0"></textarea>
+                </div>
+                <div id="task-detail-props" class="w-[35%] min-w-0 space-y-2"></div>
+            </div>
+            <div class="flex items-center justify-between pt-4">
+                <button id="task-detail-delete" type="button" onclick="tdDelete()" class="hidden px-4 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-medium text-sm transition-colors"><i class="fa-solid fa-trash-can mr-1.5 text-xs"></i>ลบ</button>
+                <div id="task-detail-extra" class="flex items-center gap-1 ml-1"></div>
+                <div class="flex gap-3 ml-auto">
+                    <button type="button" onclick="closeTaskDetailModal()" class="px-5 py-2 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                    <button id="task-detail-save" type="button" onclick="tdSave()" disabled class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-medium text-sm opacity-50 cursor-not-allowed transition-colors">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Chapter Modal -->
+    <div id="next-chapter-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="next-chapter-modal-title" class="font-bold text-slate-900 text-lg">Next Chapter</h3>
+                <button onclick="closeNextChapterModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-4">
+                <input type="hidden" id="next-chapter-edit-id" value="">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ Chapter</label>
+                    <input type="text" id="next-chapter-name" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Chapter Goal</label>
+                    <input type="text" id="next-chapter-goal" placeholder="เป้าหมายหลักของ Chapter นี้ (ใช้ร่วมกันทุก Plan)" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-4">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">อายุเริ่มต้น</label>
+                        <input type="number" id="next-chapter-start-age" min="0" oninput="syncNextChapterYears('age')" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">อายุสิ้นสุด</label>
+                        <input type="number" id="next-chapter-end-age" min="0" oninput="syncNextChapterYears('age')" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ปีเริ่มต้น</label>
+                        <input type="number" id="next-chapter-start-year" oninput="syncNextChapterYears('year')" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ปีสิ้นสุด</label>
+                        <input type="number" id="next-chapter-end-year" oninput="syncNextChapterYears('year')" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeNextChapterModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="saveNextChapter()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors text-sm shadow-md shadow-emerald-200">บันทึก Chapter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan (Odyssey Path) Modal -->
+    <div id="plan-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg md:max-w-3xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="plan-modal-title" class="font-bold text-slate-900 text-lg">เพิ่ม Plan ใหม่</h3>
+                <button onclick="closePlanModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="hidden" id="plan-edit-id" value="">
+            <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-4 md:items-start">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อแผน</label>
+                    <input type="text" id="plan-modal-name" placeholder="เช่น เส้นทางสู่การเป็น Senior Developer" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div id="plan-modal-range-info" class="md:col-span-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2"></div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">โฟกัสที่ Area ไหนบ้าง (เลือกได้มากกว่า 1)</label>
+                    <div id="plan-modal-areas" class="grid grid-cols-2 md:grid-cols-3 gap-1.5 bg-slate-50 rounded-xl p-3 border border-slate-200">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดแผน</label>
+                    <textarea id="plan-modal-description" rows="3" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500" placeholder="แผนนี้เกี่ยวกับอะไร"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Core Value</label>
+                    <textarea id="plan-modal-core-value" rows="3" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500" placeholder="คุณค่าหลักที่ยึดถือในแผนนี้"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Required Skill & Resource</label>
+                    <textarea id="plan-modal-skills" rows="3" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500" placeholder="ทักษะและทรัพยากรที่ต้องใช้"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Obstacles & Mitigation</label>
+                    <textarea id="plan-modal-obstacles" rows="3" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm focus:outline-none focus:border-emerald-500" placeholder="อุปสรรคที่คาดว่าจะเจอ และวิธีรับมือ"></textarea>
+                </div>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closePlanModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="savePlanFromModal()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors text-sm shadow-md shadow-emerald-200">บันทึก Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirm Modal -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="text-center space-y-1">
+                <h3 class="font-bold text-slate-900 text-lg">ยืนยันการรีเซ็ตข้อมูลทั้งหมด?</h3>
+                <p class="text-sm text-slate-500">ข้อมูลเป้าหมาย, My Thought, Life Vision และ Life Chapters ทั้งหมดจะถูกล้างค่าและกลับสู่ค่าเริ่มต้น</p>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="executeResetData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-medium hover:bg-rose-700 transition-colors text-sm shadow-md shadow-rose-200">ยืนยันรีเซ็ต</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Confirm Modal -->
+    <div id="trash-modal" class="fixed inset-0 bg-slate-900/50 z-[55] hidden flex items-center justify-center p-4" onclick="if(event.target===this)closeTrashModal()">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-trash-can text-rose-500"></i>ถังขยะ</h3>
+                <div class="flex items-center gap-2">
+                    <button id="trash-empty-btn" onclick="emptyTrash()" class="text-xs font-semibold text-rose-600 hover:underline">ล้างถังขยะ</button>
+                    <button onclick="closeTrashModal()" class="w-7 h-7 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="trash-list" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+        </div>
+    </div>
+    <div id="new-area-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-900">New life area</h3>
+                <button onclick="closeNewAreaModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-600">ชื่อ Area</label>
+                <input id="new-area-name" maxlength="40" placeholder="เช่น การเรียนรู้" onkeydown="if(event.key==='Enter')saveNewArea()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-600">คำอธิบาย (ไม่บังคับ)</label>
+                <input id="new-area-desc" maxlength="120" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-slate-600">สี</label>
+                <div id="new-area-colors" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-slate-600">ไอคอน</label>
+                <div id="new-area-icons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <p id="new-area-error" class="text-xs font-semibold text-rose-600 hidden"></p>
+            <div class="flex space-x-3 pt-1">
+                <button onclick="closeNewAreaModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="saveNewArea()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors text-sm shadow-md shadow-indigo-200">สร้าง Area</button>
+            </div>
+        </div>
+    </div>
+    <div id="ms-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-900 text-base">เพิ่ม Milestone <span id="ms-step-label" class="text-xs font-medium text-slate-400"></span></h3>
+                <button onclick="closeMsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="ms-step1" class="space-y-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ Milestone</label><input type="text" id="ms-f-title" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบาย</label><textarea id="ms-f-desc" rows="2" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea></div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">อีกกี่ปี *</label><input type="number" min="0" id="ms-f-years" placeholder="เช่น 3" oninput="msModalPreview()" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">ไตรมาส</label><select id="ms-f-quarter" onchange="msModalPeriod('quarter')" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500"></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">เดือน</label><select id="ms-f-month" onchange="msModalPeriod('month')" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500"></select></div>
+                </div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">เกณฑ์ผ่าน (Pass Criteria)</label><textarea id="ms-f-criteria" rows="2" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">ทบทวนทิศทางเทียบกับ Vision</label><p class="text-[11px] text-slate-400 mb-1">ทิศทางที่กำลังเดินอยู่ยังตรงกับ Ultimate Goal ไหม หรือความสนใจ/บริบทชีวิตเปลี่ยนแล้ว (หากยังยึด Vision เดิม ให้ระบุช่องว่าง Gap ระหว่างจุดยืนตอนนี้กับ Vision)</p><textarea id="ms-f-vision" rows="3" class="w-full rounded-xl border border-slate-200 p-2 text-sm focus:outline-none focus:border-indigo-500 resize-y"></textarea></div>
+                <p id="ms-f-preview" class="text-xs text-indigo-600 bg-indigo-50 rounded-lg px-3 py-2"></p>
+                <button onclick="msModalStep(2)" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 text-sm">ถัดไป</button>
+            </div>
+            <div id="ms-step2" class="space-y-3 hidden">
+                <p id="ms-f-summary" class="text-sm text-slate-700 text-center break-words"></p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="msModalSave(true)" class="py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 text-sm">ร่าง</button>
+                    <button onclick="msModalSave(false)" class="py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 text-sm">เผยแพร่</button>
+                </div>
+                <button onclick="msModalStep(1)" class="w-full text-xs text-slate-500 hover:text-slate-700">ย้อนกลับ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 z-40 hidden flex items-center justify-center p-2 sm:p-4" onclick="if(event.target===this)closeSettings()">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl h-[85%] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200"><h3 class="font-bold text-slate-900"><i class="fa-solid fa-gear mr-2 text-indigo-600"></i>Settings</h3><button onclick="closeSettings()" class="text-slate-400 hover:text-slate-700 p-1" title="ปิด"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="flex flex-1 min-h-0"><div id="set-menu" class="w-14 sm:w-52 shrink-0 border-r border-slate-200 p-2 space-y-1 overflow-y-auto"></div><div id="set-body" class="flex-1 min-w-0 overflow-y-auto p-4 space-y-4"></div></div>
+        </div>
+    </div>
+
+    <div id="habit-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-3">
+        <div id="habit-box" class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90%] overflow-y-auto p-5 space-y-3"></div>
+    </div>
+
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <p id="confirm-modal-text" class="text-sm text-slate-600 text-center max-h-60 overflow-y-auto break-words whitespace-pre-line"></p>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm">ยกเลิก</button>
+                <button onclick="execConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors text-sm shadow-md shadow-indigo-200">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quote Manage Modal -->
+    <div id="quote-manage-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-900 text-lg">จัดการ Quote</h3>
+                <button onclick="closeQuoteManageModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="quote-manage-list" class="space-y-2"></div>
+            <div class="flex gap-2 pt-2 border-t border-slate-100">
+                <input type="text" id="quote-manage-new-input" placeholder="เพิ่มข้อความใหม่..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addQuote(this.value); this.value=''; renderQuoteManageList();}" class="flex-1 text-sm rounded-lg border border-slate-200 p-2.5 focus:outline-none focus:border-indigo-500">
+                <button onclick="addQuote(document.getElementById('quote-manage-new-input').value); document.getElementById('quote-manage-new-input').value=''; renderQuoteManageList();" class="text-sm font-semibold px-3 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shrink-0">เพิ่ม</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>

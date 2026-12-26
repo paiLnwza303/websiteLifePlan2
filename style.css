@@ -1,0 +1,71 @@
+
+        body {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .nav-heading { color: #1e293b; }
+        .nav-heading:hover { color: var(--color-indigo-600, #4f46e5); }
+        .nav-sub { color: #64748b; }
+        html.dark .nav-heading { color: #cbd5e1; }
+        html.dark .nav-heading:hover { color: #a5b4fc; }
+        html.dark .nav-sub { color: #94a3b8; }
+        .task-cb { appearance: none; -webkit-appearance: none; width: 1rem; height: 1rem; flex-shrink: 0; border: 2px solid var(--cb, #cbd5e1); border-radius: 4px; background: transparent; cursor: pointer; position: relative; }
+        .task-cb:checked { background: var(--cb, var(--color-indigo-600, #4f46e5)); border-color: var(--cb, var(--color-indigo-600, #4f46e5)); }
+        .task-cb:checked::after { content: ''; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        /* 5px page gutters (left/right) + 5px vertical gap between top-level boxes on the main pages */
+        #workspace-content.ws-tight { padding-left: 5px; padding-right: 5px; }
+        #workspace-content.ws-tight > div:not(.flex):not(.max-w-2xl):not(.max-w-3xl) { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
+        #workspace-content.ws-tight > div:not(.flex):not(.max-w-2xl):not(.max-w-3xl) > * + * { margin-top: 5px !important; }
+        #workspace-content.ws-tight > div:not(.flex):not(.max-w-2xl):not(.max-w-3xl) > .grid { row-gap: 5px; }
+        #workspace-content.ws-tight .ws-col > * + * { margin-top: 5px !important; }
+        [data-mx-task] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        .mx-over { outline: 2px solid var(--color-indigo-500, #6366f1); outline-offset: -2px; }
+        /* --- Dark mode overrides (manual, keyed off html.dark) --- */
+        html.dark body { background-color: #0f172a; }
+        html.dark .bg-white { background-color: #1e293b; }
+        html.dark .bg-slate-50 { background-color: #0f172a; }
+        html.dark .bg-slate-50\/50 { background-color: rgba(15,23,42,.6); }
+        html.dark .bg-slate-50\/60 { background-color: rgba(15,23,42,.6); }
+        html.dark .bg-slate-50\/70 { background-color: rgba(15,23,42,.7); }
+        html.dark .bg-slate-50\/40 { background-color: rgba(15,23,42,.4); }
+        html.dark .bg-slate-100 { background-color: #1e293b; }
+        html.dark .bg-slate-200 { background-color: #334155; }
+        html.dark .text-slate-900 { color: #f1f5f9; }
+        html.dark .text-slate-800 { color: #e2e8f0; }
+        html.dark .text-slate-700 { color: #cbd5e1; }
+        html.dark .text-slate-600 { color: #94a3b8; }
+        html.dark .text-slate-500 { color: #94a3b8; }
+        html.dark .text-slate-400 { color: #64748b; }
+        html.dark .border-slate-200 { border-color: #334155; }
+        html.dark .border-slate-100 { border-color: #334155; }
+        html.dark .hover\:bg-slate-50:hover { background-color: #334155; }
+        html.dark .hover\:bg-slate-100:hover { background-color: #334155; }
+        html.dark input, html.dark select, html.dark textarea { background-color: #1e293b; color: #e2e8f0; border-color: #334155; }
+        html.dark ::placeholder { color: #64748b; }
+        input[type="date"] { min-width: 0; }
+            html[data-fs=s] { font-size: 14px; }
+        html[data-fs=s] .text-\[9px\] { font-size: 8px; }
+        html[data-fs=s] .text-\[10px\] { font-size: 9px; }
+        html[data-fs=s] .text-\[11px\] { font-size: 10px; }
+        html[data-fs=l] { font-size: 18px; }
+        html[data-fs=l] .text-\[9px\] { font-size: 10px; }
+        html[data-fs=l] .text-\[10px\] { font-size: 11px; }
+        html[data-fs=l] .text-\[11px\] { font-size: 12px; }
+        .gf-ctl select:has(option[value=""]:checked) { color: #94a3b8; }
+    
